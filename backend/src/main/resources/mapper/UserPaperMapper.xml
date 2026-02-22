@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.questionpool.mapper.UserPaperMapper">
+
+    <resultMap id="UserPaperWithDetailsMap" type="com.questionpool.entity.UserPaper">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="paper_id" property="paperId"/>
+        <result column="score" property="score"/>
+        <result column="total_score" property="totalScore"/>
+        <result column="start_time" property="startTime"/>
+        <result column="submit_time" property="submitTime"/>
+        <result column="duration" property="duration"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="user_answers" property="userAnswers"/>
+        <result column="username" property="username"/>
+        <association property="paper" javaType="com.questionpool.entity.Paper">
+            <id column="paper_id" property="id"/>
+            <result column="paper_title" property="title"/>
+        </association>
+    </resultMap>
+
+    <select id="selectAllWithDetails" resultMap="UserPaperWithDetailsMap">
+        SELECT up.*, u.username, p.title as paper_title
+        FROM user_paper up
+        LEFT JOIN user u ON up.user_id = u.id
+        LEFT JOIN paper p ON up.paper_id = p.id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="paperTitle != null and paperTitle != ''">
+                AND p.title LIKE CONCAT('%', #{paperTitle}, '%')
+            </if>
+            <if test="status != null">
+                AND up.status = #{status}
+            </if>
+        </where>
+        ORDER BY up.submit_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countAllWithDetails" resultType="int">
+        SELECT COUNT(*)
+        FROM user_paper up
+        LEFT JOIN user u ON up.user_id = u.id
+        LEFT JOIN paper p ON up.paper_id = p.id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="paperTitle != null and paperTitle != ''">
+                AND p.title LIKE CONCAT('%', #{paperTitle}, '%')
+            </if>
+            <if test="status != null">
+                AND up.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectQuestionCountRank" resultType="com.questionpool.vo.RankVO">
+        SELECT 
+            u.id as userId,
+            u.nickname,
+            u.avatar,
+            COUNT(up.id) as examCount,
+            SUM(pq_count.cnt) as totalQuestions
+        FROM user u
+        LEFT JOIN user_paper up ON u.id = up.user_id AND up.status = 1
+        LEFT JOIN (
+            SELECT paper_id, COUNT(*) as cnt FROM paper_question GROUP BY paper_id
+        ) pq_count ON up.paper_id = pq_count.paper_id
+        WHERE u.deleted = 0
+        GROUP BY u.id, u.nickname, u.avatar
+        HAVING totalQuestions > 0
+        ORDER BY totalQuestions DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="selectCorrectRateRank" resultType="com.questionpool.vo.RankVO">
+        SELECT 
+            u.id as userId,
+            u.nickname,
+            u.avatar,
+            COUNT(up.id) as examCount,
+            SUM(up.score) as correctQuestions,
+            SUM(up.total_score) as totalQuestions,
+            ROUND(SUM(up.score) / SUM(up.total_score) * 100, 1) as correctRate
+        FROM user u
+        LEFT JOIN user_paper up ON u.id = up.user_id AND up.status = 1
+        WHERE u.deleted = 0
+        GROUP BY u.id, u.nickname, u.avatar
+        HAVING totalQuestions > 0
+        ORDER BY correctRate DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="selectStudyTimeRank" resultType="com.questionpool.vo.RankVO">
+        SELECT 
+            u.id as userId,
+            u.nickname,
+            u.avatar,
+            COUNT(up.id) as examCount,
+            COALESCE(SUM(up.duration), 0) as totalStudyTime
+        FROM user u
+        LEFT JOIN user_paper up ON u.id = up.user_id AND up.status = 1
+        WHERE u.deleted = 0
+        GROUP BY u.id, u.nickname, u.avatar
+        HAVING totalStudyTime > 0
+        ORDER BY totalStudyTime DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="selectAvgScoreRank" resultType="com.questionpool.vo.RankVO">
+        SELECT 
+            u.id as userId,
+            u.nickname,
+            u.avatar,
+            COUNT(up.id) as examCount,
+            ROUND(AVG(up.score * 100.0 / up.total_score), 1) as avgScore
+        FROM user u
+        LEFT JOIN user_paper up ON u.id = up.user_id AND up.status = 1
+        WHERE u.deleted = 0
+        GROUP BY u.id, u.nickname, u.avatar
+        HAVING examCount > 0
+        ORDER BY avgScore DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+</mapper>

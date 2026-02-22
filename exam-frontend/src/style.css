@@ -1,0 +1,54 @@
+:root {
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #303133;
+  background-color: #f5f7fa;
+  --primary-color: #FF6B35;
+  --primary-light: #FF8E53;
+  --primary-dark: #E55A28;
+  --secondary-color: #F7C531;
+  --el-color-primary: #FF6B35;
+  --el-color-primary-light-3: #FF8E53;
+  --el-color-primary-light-5: #FFAB73;
+  --el-color-primary-light-7: #FFC8A3;
+  --el-color-primary-light-8: #FFD7BB;
+  --el-color-primary-light-9: #FFE6D4;
+  --el-color-primary-dark-2: #E55A28;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #c1c1c1;
+  border-radius: 3px;
+}
